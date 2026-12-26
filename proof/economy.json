@@ -1,0 +1,162 @@
+{
+  "weeks": [
+    {
+      "week": "2026-02-02",
+      "count": 44,
+      "opening": 4400,
+      "created": 24248,
+      "sink": 4476,
+      "credit": 1273,
+      "debit": 70,
+      "treasury": 1203,
+      "volume": 448,
+      "sales": 56,
+      "ending": 24172,
+      "medianIncome": 369,
+      "median": 420,
+      "p90p10": 5.89,
+      "inventory": 814,
+      "groups": [
+        {
+          "group": "低活跃",
+          "median": 169,
+          "income": 76
+        },
+        {
+          "group": "中活跃",
+          "median": 416.5,
+          "income": 369
+        },
+        {
+          "group": "高活跃",
+          "median": 962,
+          "income": 1100
+        },
+        null
+      ]
+    },
+    {
+      "week": "2026-02-09",
+      "count": 44,
+      "opening": 24172,
+      "created": 26936,
+      "sink": 4056,
+      "credit": 1285,
+      "debit": 75,
+      "treasury": 2413,
+      "volume": 448,
+      "sales": 56,
+      "ending": 47052,
+      "medianIncome": 436,
+      "median": 792,
+      "p90p10": 9.46,
+      "inventory": 1526,
+      "groups": [
+        {
+          "group": "低活跃",
+          "median": 234.5,
+          "income": 76
+        },
+        {
+          "group": "中活跃",
+          "median": 788,
+          "income": 436
+        },
+        {
+          "group": "高活跃",
+          "median": 1978,
+          "income": 1224
+        },
+        null
+      ]
+    },
+    {
+      "week": "2026-02-16",
+      "count": 50,
+      "opening": 47652,
+      "created": 32546,
+      "sink": 4728,
+      "credit": 1555,
+      "debit": 70,
+      "treasury": 3898,
+      "volume": 520,
+      "sales": 65,
+      "ending": 75470,
+      "medianIncome": 442,
+      "median": 1161.5,
+      "p90p10": 10.14,
+      "inventory": 2408,
+      "groups": [
+        {
+          "group": "低活跃",
+          "median": 299,
+          "income": 68
+        },
+        {
+          "group": "中活跃",
+          "median": 1167.5,
+          "income": 423
+        },
+        {
+          "group": "高活跃",
+          "median": 3000,
+          "income": 1230
+        },
+        {
+          "group": "第三周加入",
+          "median": 849,
+          "income": 862
+        }
+      ]
+    },
+    {
+      "week": "2026-02-23",
+      "count": 50,
+      "opening": 75470,
+      "created": 33224,
+      "sink": 5148,
+      "credit": 1567,
+      "debit": 70,
+      "treasury": 5395,
+      "volume": 520,
+      "sales": 65,
+      "ending": 103546,
+      "medianIncome": 423,
+      "median": 1603,
+      "p90p10": 11.1,
+      "inventory": 3255,
+      "groups": [
+        {
+          "group": "低活跃",
+          "median": 373.5,
+          "income": 76
+        },
+        {
+          "group": "中活跃",
+          "median": 1534,
+          "income": 422.5
+        },
+        {
+          "group": "高活跃",
+          "median": 3992,
+          "income": 1230
+        },
+        {
+          "group": "第三周加入",
+          "median": 1724,
+          "income": 988
+        }
+      ]
+    }
+  ],
+  "rounds": {
+    "练习": 2514,
+    "到期订正": 5431,
+    "炼金": 936,
+    "抽卡": 864,
+    "订单": 2260,
+    "工资": 57,
+    "养护": 68,
+    "每日": 948
+  }
+}

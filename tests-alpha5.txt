@@ -1,0 +1,29 @@
+
+> shitu-classroom@4.0.0-alpha.5 test
+> node rules.test.mjs && node test.mjs
+
+PASS settlement, escrow, gear and tax
+PASS election, gifts, investigation, fee motion and weekly catalog
+PASS card slots, timer, rarity and request replay
+PASS market, council tax, reserved seats, auction tax, set floors, exhibits, shares
+PASS schema, odds, optional pity, alchemy replay, ties, fragment redemption, decor, rank payouts, archives
+PASS nomination trail, dissolution escrow refund, serialized timeout single settlement
+PASS R4 nine tiers, E migration, two pools, frozen counters, six outcomes, 300 smelts plus retries
+PASS Alpha5 R4 recipe scoring, previous week retention, rollover
+PASS fifth costume, hero-specific unlock and restore
+PASS login, grading, bonus, concurrency, restart
+PASS community and duel
+PASS recruit and equipment, remote outfit, locked decor, private counter
+PASS manufacture, refund and concurrent purchase
+PASS ranked and entertainment
+PASS account, tasks, hero, rollback, shop, social, live match and emotes
+PASS 50 concurrent boards ms 353
+PASS migration to new file, source preserved, refusing existing target
+PASS teacher recovery, join freeze, empty account merge and revocation
+PASS snapshot, restore, invalidate sessions
+PASS registration, avatar PNG and level
+PASS teacher report and R3 console
+PASS browser checks
+PASS both cities, five groups, 21 tabs, avatar/hero/export, optional Canvas and PNG layers 390
+PASS both cities, five groups, 21 tabs, avatar/hero/export, optional Canvas and PNG layers 1280
+PASS standalone HTML (offline set_content), wardrobe/export/persistence, changing heroes, 18 pets, pet/skin sync to podium, two halls

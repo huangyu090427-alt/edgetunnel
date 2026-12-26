@@ -1,0 +1,51 @@
+  const S=ShuRules
+  let district=0, uiVersion=0
+  const cast=(i,look)=>portrait(Math.floor(i/2),look,i%2)
+  function lobby(){
+    const x=m.ex, st=x.stats
+    const goHall=(i,svg,label)=>'<button onclick="hall40('+i+')">'+I(svg)+'<span>'+label+'</span></button>'
+    const hero=cast(x.hero,x.look)
+    const resource=(svg,val,label)=>'<span title="'+label+'">'+I(svg)+val+'<small>'+label+'</small></span>'
+    const head=x.avatar?'<img src="'+x.avatar+'">':'<span class="av">'+hero+'</span>'
+    const link=(i,title,sub,icon)=>'<button onclick="hall40('+i+')">'+I(icon)+'<span>'+title+'<small>'+sub+'</small></span><b>›</b></button>'
+    const idx=next(district),west=district===1
+    const sky=west?'33.333%':'0%'
+    const skybox='<div class="heaven"></div><div class="orbit"><i></i><i></i></div><div class="courtLight"></div>'
+    full(`<div id="palace" data-suit="${st.suit}" style="--sky:${sky};--element:${['#ffce82','#ffce82','#7bf3d4','#85c9ff','#cf9fff','#ffbb44'][st.suit]}">
+    ${skybox}
+    <div class="hud">
+     <button class="identity" onclick="hall40(10)">${head}<span>${esc(p.name)}<small>战力 ${st.power}　·　№ ${student}</small></span></button>
+     <div class="wealth">${resource('coin',m.coins,'通宝')+resource('scroll',m.tickets,'学习券')+resource('rank',m.dust,'星尘').replace('undefined','')}</div>
+     <div class="tools"><button onclick="hall40(8)">${I('mail')}<span>信箱</span></button><button onclick="settings()">${I('gear')}<span>设置</span></button><a ${previewMode?'onclick="toast(\'离线体验不连接教师后台\')"':'href="/teacher-console.html" target="_blank" rel="noopener"'}>${I('mortar')}教师端</a></div>
+    </div>
+    <button class="news" onclick="hall40(13)">${I('flag')} ${esc(m.news[0]||'周三 22:00　双城拍卖会开放')}　›</button>
+    <div class="hero40" onclick="hall40(10)">${hero}</div><canvas id="embers"></canvas>
+    <div class="left40">
+     <div class="chapter40"><small>史 途　 /　双 城 周 议　${previewMode?'· 离线体验':''}</small><h1>${west?'西敏王城':'大明京城'}</h1><div class="regions"><button onclick="city(${district})">进入城中　›</button><button onclick="switchCity40()">切换至${west?'京城':'王城'}</button></div></div>
+     <button class="quest40" onclick="hall40(0)"><small>本周研习　${m.points} / 12</small><div><i style="width:${Math.min(100,m.points*100/12)}%"></i></div><b>周卷与每日奖励　›</b></button>
+     <div class="study40"><button onclick="chapters(2)">专题史</button><button onclick="academy()">学宫</button><button onclick="wrong()">错题 ${weak(p).length}</button><button onclick="paper()">组卷</button></div>
+    </div>
+    <div class="right40"><button class="wish40" onclick="hall40(1)"><span>万象阁</span><small>角色 · 装备抽卡　›</small></button>
+    ${link(11,'天梯赛','实时排位','sword')+link(12,'风云榜','战力 · 段位','rank')+link(13,'谏言堂','建议 · 广播','pen')}
+    </div>
+    <div class="nametag"><small>✦　${costumes[x.hero][x.look][0]}　✦</small><b>${S.names[x.hero]} · ${st.star} 星</b></div>
+    <button class="launch40" onclick="startLevel(${m.lesson>=0?m.lesson:idx})">${m.lesson>=0?'今日指定':'继续闯关'}　›<small>${esc(levels[m.lesson>=0?m.lesson:idx].title)}</small></button>
+    <div class="dock40">${[[10,'dress','角色'],[3,'gear','装备'],[2,'seal','技能'],[14,'heart','灵宠'],[5,'coin','市集'],[6,'time','拍卖'],[7,'hall','议会'],[9,'book','展馆'],[4,'flag','同窗']].map(([i,k,l])=>goHall(i,k==='seal'?'scroll':k==='heart'?'silver':k,l)).join('')}<button onclick="estate()">${I('home')}<span>庄园</span></button></div>
+    </div>`)
+    screen='home';app.dataset.route='home'
+    const canvas=$('#embers'),c=canvas.getContext('2d'),w=canvas.width=innerWidth,h=canvas.height=innerHeight
+    const stars=Array.from({length:96},()=>[Math.random()*w,Math.random()*h,Math.random()*1.8+.35])
+    const loops=!matchMedia('(prefers-reduced-motion: reduce)').matches
+    function spark(t){
+      if(!canvas.isConnected)return
+      c.clearRect(0,0,w,h);c.fillStyle='#ffebac';c.shadowColor='#ffad46';c.shadowBlur=6
+      stars.forEach(([x,y,r],i)=>{c.globalAlpha=.45+.4*Math.sin(i+t*.002);c.beginPath();c.arc(x+15*Math.sin(i+t*.001),h-((y+t*r*.017)%h),r,0,Math.PI*2);c.fill()})
+      if(loops)requestAnimationFrame(spark)
+    }spark(0)
+  }
+  window.switchCity40=()=>{district=1-district;lobby()}
+  window.palace40=async()=>{
+    if(!previewMode&&!session)return home35()
+    const v=++uiVersion,ed=edition
+    try{await load();if(v===uiVersion&&ed===edition)lobby()}catch(e){home35();toast(e.message)}
+  }

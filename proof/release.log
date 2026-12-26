@@ -1,0 +1,9 @@
+PASS unpacked independent startup v24.22.3 assets 43 WebP cache and teacher/student permissions
+校验成功，学生账号数 1
+校验成功，学生账号数 1
+PASS fresh backup, restored wallet, old session rejected, student login recovered
+校验成功，学生账号数 1
+对账通过，账号编号不变，学生数 1 ，旧会话已失效。
+校验成功，学生账号数 1
+PASS original Alpha5 server-created sample → schema 6 (offline and auto), verified pre-upgrade copy and rollback to original Alpha5
+PASS runtime sha256 fa24464fea5d83a2dfe568276a7d03c1308560f2d02232ae4426ce7362a715ef

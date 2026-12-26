@@ -1,0 +1,3 @@
+《史途 4.0》Beta 1 候选版 RC1
+直接试玩请打开单独交付的 Shitu-Beta1.html，点万象阁体验抽卡。联机版和教师端请阅读 README.md、教师手册.md、MIGRATION.md。
+开发从 PROGRESS.md 最后一节继续。proof 是本版测试记录。其余早期 Alpha 文档、历史交接和证据目录仅供追溯。

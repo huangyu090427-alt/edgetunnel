@@ -1,0 +1,10 @@
+node_modules/
+*.db*
+*.snapshot
+*.private.json
+.env.*
+data/
+*.sqlite*
+.env
+data-test-*/
+tmp*/

@@ -1,0 +1,72 @@
+
+> shitu-classroom@4.0.0-alpha.4 test
+> node rules.test.mjs && node test.mjs
+
+PASS settlement, escrow, gear and tax
+PASS election, gifts, investigation, fee motion and weekly catalog
+PASS card slots, timer, rarity and request replay
+PASS market, council tax, reserved seats, auction tax, set floors, exhibits, shares
+PASS schema, odds, optional pity, alchemy replay, ties, fragment redemption, decor, rank payouts, archives
+PASS nomination trail, dissolution escrow refund, serialized timeout single settlement
+PASS R4 nine tiers, E migration, two pools, frozen counters, six outcomes, 300 smelts plus retries
+PASS login, grading, bonus, concurrency, restart
+PASS community and duel
+PASS recruit and equipment
+PASS manufacture, refund and concurrent purchase
+PASS ranked and entertainment
+PASS account, tasks, hero, rollback, shop, social, live match and emotes
+PASS 50 concurrent boards ms 250
+PASS migration to new file, source preserved, refusing existing target
+PASS teacher recovery, join freeze, empty account merge and revocation
+PASS snapshot, restore, invalidate sessions
+
+Offline Playwright (390,1280)
+390 0 0
+390 1 0
+390 2 0
+390 3 0
+390 4 0
+390 5 0
+390 6 0
+390 7 0
+390 8 0
+390 9 0
+390 10 0
+390 11 0
+390 12 0
+390 13 0
+390 14 0
+390 15 0
+390 16 0
+390 17 0
+390 18 0
+390 19 0
+390 20 0
+PASS both cities, five groups, 21 tabs, avatar/hero/export, optional Canvas and PNG layers 390
+1280 0 0
+1280 1 0
+1280 2 0
+1280 3 0
+1280 4 0
+1280 5 0
+1280 6 0
+1280 7 0
+1280 8 0
+1280 9 0
+1280 10 0
+1280 11 0
+1280 12 0
+1280 13 0
+1280 14 0
+1280 15 0
+1280 16 0
+1280 17 0
+1280 18 0
+1280 19 0
+1280 20 0
+PASS both cities, five groups, 21 tabs, avatar/hero/export, optional Canvas and PNG layers 1280
+
+Online Playwright (390,820,1280)
+PASS registration, avatar PNG and level
+PASS teacher report and R3 console
+PASS browser checks

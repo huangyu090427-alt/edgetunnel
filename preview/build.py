@@ -1,0 +1,13 @@
+from pathlib import Path
+from base64 import b64encode
+base=Path('public')
+s=(base/'index.html').read_text().replace('/*PREVIEW*/false','/*PREVIEW*/true').replace('Beta 2 · 01</title>','Beta 2 · 01（离线试玩）</title>')
+s=s.replace('<link rel="stylesheet" href="/hall.css"><link rel="stylesheet" href="/palace.css"><script defer src="/wardrobe.js"></script><script defer src="/realm.js"></script><script defer src="/appearance.js"></script><script defer src="/scene.js"></script><link rel="stylesheet" href="/journey.css"><script defer src="/campaign.js"></script><script defer src="/tailor.js"></script><script defer src="/companions.js"></script><script defer src="/heritage.js"></script><script defer src="/manor.js"></script><script defer src="/rank.js"></script><script defer src="/bazaar.js"></script><script defer src="/journey.js"></script><script defer src="/hall.js"></script>','<style>'+(base/'hall.css').read_text()+(base/'palace.css').read_text()+(base/'journey.css').read_text()+'</style>')
+js=(base/'hall.js').read_text()
+js=(base/'wardrobe.js').read_text()+';\n'+(base/'realm.js').read_text()+';\n'+(base/'appearance.js').read_text()+';\n'+(base/'scene.js').read_text()+';\n'+(base/'campaign.js').read_text()+';\n'+(base/'tailor.js').read_text()+';\n'+(base/'companions.js').read_text()+';\n'+(base/'heritage.js').read_text()+';\n'+(base/'manor.js').read_text()+';\n'+(base/'rank.js').read_text()+';\n'+(base/'bazaar.js').read_text()+';\n'+(base/'journey.js').read_text()+';\n'+js[js.index('const hall40 ='):].replace('  const tabs =',Path('preview/demo.js').read_text()+'\n  const tabs =').replace('if (!session) return enroll40()','').replace('史途　／　双城周议','史途 4.0 · 离线预览').replace('alert(localStorage.getItem(AUTO_KEY))',"alert('示例账号无需登录码')").replace("type: 'ranked'","type:'paper',g:3,n:10").replace('go(() => election())','go(() => parliament(1))').replace('go(() => council(','go(() => politics(').replace("go(() => visits(0))","go(() => estate())")
+s=s.replace("p.name='研习生';p.registered=p.intro=true;","p.name='云舟';p.registered=p.intro=true;p.estate.days=8;p.estate.relic=[0,3,14];p.estate.restored=[3,14];p.side[0].cash=p.side[1].cash=1260;p.streak=12;p.wrong['1:0']={step:0,due:Date.now()-5000,times:1};").replace('}else boot()</script>','}else boot()</script><script>'+js+'\nhome()</script>')
+s=s.replace('save();recap=result;', 'window.demoCredit?.(run,result);save();recap=result;')
+for name in [f.stem for f in base.glob('*.webp')]:
+ s=s.replace('/'+name+'.webp','data:image/webp;base64,'+b64encode((base/(name+'.webp')).read_bytes()).decode())
+Path('../shared').mkdir(exist_ok=True)
+Path('../shared/Shitu-4.0-Beta1.html').write_text(s)

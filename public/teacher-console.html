@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>史途 · 教师后台</title>
+<style>
+:root{
+  --paper:#F4F1EA; --paper2:#FFF9F2; --ink:#2C2A26; --ink-soft:#7A6A5F;
+  --red:#C62828; --deep:#8B0000; --gold:#B08A4F; --line:rgba(44,42,38,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Noto Serif SC","Songti SC","STSong",serif;color:var(--ink);background:var(--paper);
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(176,138,79,.13),transparent 42%),
+    radial-gradient(ellipse at 88% 92%,rgba(198,40,40,.07),transparent 44%),
+    repeating-linear-gradient(0deg,rgba(44,42,38,.02) 0 1px,transparent 1px 4px);
+  min-height:100vh;padding:22px 16px 40px;
+}
+.ink-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(56,70,80,.14),transparent 55%);}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+
+/* 顶部印章标题 */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 22px;margin-bottom:18px;border:3px solid var(--red);border-radius:6px;
+  background:linear-gradient(180deg,var(--paper2),var(--paper));box-shadow:4px 4px 0 var(--deep)}
+.mast-left{display:flex;align-items:center;gap:14px}
+.seal{width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center;
+  border:3px solid var(--red);border-radius:4px;color:var(--red);font-size:20px;font-weight:700;
+  letter-spacing:2px;line-height:1.05;text-align:center;box-shadow:2px 2px 0 var(--deep)}
+.mast-title b{font-size:24px;letter-spacing:5px}
+.mast-title small{display:block;color:var(--ink-soft);letter-spacing:2px;font-size:11px;margin-top:3px}
+.mast-right{display:flex;align-items:center;gap:10px}
+
+/* 通用按钮 */
+button{font-family:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);background:var(--paper2);color:var(--ink);
+  padding:8px 16px;border-radius:3px;font-size:13px;letter-spacing:1px;
+  box-shadow:3px 3px 0 rgba(44,42,38,.75);transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(44,42,38,.75);background:#fff}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(44,42,38,.75)}
+.btn.primary{border-color:var(--red);background:var(--red);color:#FFF5F5;box-shadow:3px 3px 0 var(--deep)}
+.btn.primary:hover{background:#D32F2F;box-shadow:4px 4px 0 var(--deep)}
+.btn.mini{padding:4px 10px;font-size:11px;box-shadow:2px 2px 0 rgba(44,42,38,.65)}
+.btn.danger{border-color:var(--deep);color:var(--deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* 登录卡 */
+.login-card{max-width:460px;margin:60px auto;padding:34px 30px 30px;
+  border:3px solid var(--red);border-radius:6px;background:var(--paper2);box-shadow:6px 6px 0 var(--deep)}
+.login-card h2{font-size:22px;letter-spacing:4px;text-align:center;margin-bottom:6px}
+.login-card .lead{text-align:center;color:var(--ink-soft);font-size:12px;letter-spacing:1px;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;letter-spacing:2px;color:var(--ink-soft);margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 12px;font-family:inherit;font-size:14px;
+  border:2px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:var(--red)}
+.hint{font-size:11px;color:var(--ink-soft);line-height:1.7;margin-top:4px}
+.login-card .btn{width:100%;margin-top:8px;padding:12px;font-size:15px;letter-spacing:3px}
+
+/* 主体布局 */
+.layout{display:grid;grid-template-columns:210px 1fr;gap:18px}
+.side{background:var(--paper2);border:3px solid var(--red);border-radius:6px;
+  box-shadow:4px 4px 0 var(--deep);padding:10px;align-self:start;position:sticky;top:16px}
+.tab{display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px;margin-bottom:6px;
+  border:2px solid transparent;border-radius:4px;background:transparent;text-align:left;
+  font-size:14px;letter-spacing:2px;color:var(--ink);transition:background .15s,border-color .15s}
+.tab:last-child{margin-bottom:0}
+.tab:hover{background:rgba(198,40,40,.06)}
+.tab.active{background:var(--red);color:#FFF5F5;border-color:var(--deep);box-shadow:2px 2px 0 var(--deep)}
+.tab i{font-style:normal;width:26px;height:26px;display:grid;place-items:center;flex:0 0 auto;
+  border:1.5px solid currentColor;border-radius:3px;font-size:13px;font-weight:700}
+.content{background:var(--paper2);border:3px solid var(--red);border-radius:6px;
+  box-shadow:4px 4px 0 var(--deep);padding:22px;min-height:520px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(198,40,40,.35)}
+.panel-head h3{font-size:19px;letter-spacing:3px}
+.panel-head .sub{font-size:11px;color:var(--ink-soft);letter-spacing:1px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar select{padding:6px 10px;font-family:inherit;font-size:12px;border:2px solid var(--line);
+  border-radius:3px;background:#fff;color:var(--ink)}
+
+/* 表格 */
+.tbl-wrap{overflow:auto;border:2px solid var(--line);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:rgba(198,40,40,.08);color:var(--deep);letter-spacing:1px;position:sticky;top:0}
+tbody tr:nth-child(even){background:rgba(44,42,38,.025)}
+tbody tr:hover{background:rgba(198,40,40,.05)}
+td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.badge{display:inline-block;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;
+  color:var(--gold);font-size:11px}
+
+/* 留言卡 */
+.note{border:2px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px;background:#fff}
+.note .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-soft);margin-bottom:8px}
+.note .meta b{color:var(--ink);font-size:13px}
+.note .text{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.note .acts{display:flex;gap:8px;margin-top:10px}
+.note .replies{margin-top:10px;padding-left:12px;border-left:2px solid rgba(176,138,79,.5)}
+.note .reply{font-size:12px;color:var(--ink-soft);margin:4px 0}
+.note .reply b{color:var(--ink)}
+.note.adopted{border-color:var(--gold);background:#FFFDF5}
+
+/* 设置表单 */
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:640px}
+.cfg-grid .field{margin-bottom:0}
+.switch{display:flex;align-items:center;gap:10px;font-size:13px}
+.switch input{width:18px;height:18px;accent-color:var(--red)}
+.actions{margin-top:20px;display:flex;gap:10px}
+
+/* 数据卡 */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.stat{border:2px solid var(--line);border-radius:4px;padding:18px;background:#fff;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--red);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--ink-soft);letter-spacing:1px}
+
+/* 空 / 提示 / toast */
+.empty{padding:50px 20px;text-align:center;color:var(--ink-soft);font-size:13px;letter-spacing:1px}
+.empty .glyph{font-size:40px;color:var(--gold);margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:999;
+  padding:11px 22px;border:2px solid var(--red);border-radius:4px;background:var(--paper2);
+  box-shadow:3px 3px 0 var(--deep);font-size:13px;letter-spacing:1px;opacity:0;
+  transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.toast.err{border-color:var(--deep);color:var(--deep)}
+.hidden{display:none!important}
+
+@media(max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;display:flex;flex-wrap:wrap;gap:6px}
+  .tab{width:auto;flex:1 0 auto;justify-content:center;font-size:12px;padding:9px}
+  .stat-grid{grid-template-columns:1fr}
+  .cfg-grid{grid-template-columns:1fr}
+  .masthead{flex-direction:column;align-items:flex-start}
+  body{padding:12px 10px 30px}
+  .content{padding:14px;min-height:360px}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static}
+  .tab{min-height:44px;margin:0;font-size:13px}
+  .toolbar{width:100%}
+  .btn{min-height:40px}
+  .tbl-wrap{overscroll-behavior-x:contain}
+}
+@media(max-width:480px){.side{grid-template-columns:1fr 1fr}.mast-title b{font-size:19px;letter-spacing:2px}.panel-head{align-items:flex-start;flex-direction:column}.login-card{margin:30px auto;padding:26px 18px}}
+
+[hidden]{display:none!important}.toolbar{flex-wrap:wrap}#boardBody{margin-top:14px}#boardBody .tbl-wrap{overflow:auto}#btab,#bchapter{max-width:100%;min-height:44px}</style>
+</head>
+<body>
+<div class="ink-bg"></div>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="mast-left">
+      <div class="seal">史途<br>教习</div>
+      <div class="mast-title"><b>史途 · 教师后台</b><small>班级学籍 / 风云榜 / 茶楼审核 / 课业设置</small></div>
+    </div>
+    <div class="mast-right" id="mastRight"></div>
+  </div>
+
+  <!-- 登录 -->
+  <section class="login-card" id="loginView">
+    <h2>先生请入帐</h2>
+    <p class="lead">输入教师密码，管理全班学籍与课业</p>
+    <div class="field">
+      <label>教师密码</label>
+      <input id="pass" type="password" autocomplete="off" placeholder="请输入教师密码" aria-describedby="loginFeedback">
+      <div class="hint" id="loginFeedback" role="status">仅在学校授权的官方地址登录。请勿在共享设备上保存密码。</div>
+    </div>
+    <button class="btn primary" id="loginBtn">入帐视事</button>
+  </section>
+
+  <!-- 主界面 -->
+  <div class="layout hidden" id="mainView">
+    <nav class="side">
+      <button class="tab active" data-tab="report"><i>籍</i>学籍报告</button>
+      <button class="tab" data-tab="board"><i>榜</i>风云榜单</button>
+      <button class="tab" data-tab="notes"><i>茶</i>茶楼审核</button>
+      <button class="tab" data-tab="config"><i>课</i>课业设置</button>
+      <button class="tab" data-tab="r3"><i>政</i>玩法管理</button><button class="tab" data-tab="storage"><i>库</i>存储用量</button>
+    </nav>
+    <main class="content" id="content"></main>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var state={token:'',admin:false,num:0,name:'',cfg:null};
+var cur='report',epoch=0;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg,isErr){
+  var t=$('#toast');t.textContent=msg;t.className='toast show'+(isErr?' err':'');
+  clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},2400);
+}
+function api(action,data,opt){
+  opt=opt||{};
+  const sign=epoch,who=state.token;
+  const init3={
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({action:action,data:data||{},session:state.token,requestId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")})
+  };const post=()=>fetch('/api/shitu',init3);return post().catch(e=>{if(action==='login'||who!==state.token)throw e;return post()}).then(function(r){if(!r.ok)throw new Error('服务器返回 '+r.status);return r.json();}).then(function(r){
+    if(!r.ok)throw new Error(r.error||'请求失败');
+    if(action!=='login'&&(who!==state.token||sign!==epoch))throw Error('页面已切换');
+    return r;
+  }).catch(function(e){
+    if(!opt.silent&&who===state.token&&sign===epoch)toast(e.message||'网络异常',true);
+    throw e;
+  });
+}
+
+/* ---- 登录 / 退出 ---- */
+function login(){
+  if($('#loginBtn').disabled||state.token)return;
+  var pass=$('#pass').value;
+  if(!pass){toast('请输入教师密码',true);return;}
+  $('#loginBtn').disabled=true;
+  api('login',{code:'TEACHER-2026',password:pass}).then(function(r){
+    if(!r.admin||!r.token){toast('教师账号验证失败',true);$('#pass').value='';return;}
+    state.token=r.token;state.admin=true;state.num=r.num;state.name=(r.p&&r.p.name)||'史途先生';
+    state.cfg=r.cfg||null;
+    $('#pass').value='';
+    enterMain();
+  }).catch(function(){ $('#pass').value=''; }).then(function(){ $('#loginBtn').disabled=false; });
+}
+function enterMain(){
+  $('#loginView').classList.add('hidden');
+  $('#mainView').classList.remove('hidden');
+  $('#mastRight').innerHTML='<span style="font-size:12px;color:var(--ink-soft);letter-spacing:1px">教师：'+esc(state.name)+'　·　学号 '+esc(state.num)+'</span>'+
+    '<a class="btn mini" href="index.html" target="_blank" rel="noopener">打开游戏</a>'+
+    '<button class="btn mini" id="logoutBtn">退出</button>';
+  $('#logoutBtn').onclick=logout;
+  render();
+}
+function logout(){
+  api('logout',{}, {silent:true}).catch(function(){});
+  epoch++;state={token:'',admin:false,num:0,name:'',cfg:null};cur='report';
+  $('#pass').value='';$('#content').replaceChildren();
+  $('#mainView').classList.add('hidden');
+  $('#loginView').classList.remove('hidden');
+  $('#mastRight').innerHTML='';
+  toast('已退出教师端');
+}
+
+/* ---- Tab 切换 ---- */
+function render(){
+  epoch++;
+  $$('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===cur);});
+  var fn={report:viewReport,board:viewBoard,notes:viewNotes,config:viewConfig,r3:viewR3,storage:viewStorage}[cur];
+  $('#content').innerHTML='<div class="empty">载入中…</div>';
+  fn();
+}
+function head(title,sub,tools){
+  return '<div class="panel-head"><div><h3>'+title+'</h3><div class="sub">'+sub+'</div></div>'+
+    '<div class="toolbar" style="margin:0">'+(tools||'')+'</div></div>';
+}
+
+/* ---- 学籍报告 ---- */
+function viewReport(){
+  var revision=epoch;api('report').then(function(r){
+    var rows=r.rows||[];
+    var h=rows[0]||[], body=rows.slice(1);
+    var html=head('班级学籍报告','仅教师端可见 · 共 '+body.length+' 名学子',
+      '<button class="btn mini primary" id="csvBtn">导出 CSV</button>');
+    if(!body.length){html+='<div class="empty"><div class="glyph">籍</div>暂无学籍数据</div>';}
+    else{
+      html+='<div class="tbl-wrap"><table><thead><tr>'+h.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+
+        '</tr></thead><tbody>'+body.map(function(row){
+          return '<tr>'+row.map(function(c,i){
+            var cls=(i===0||i>=7)?' class="num"':'';
+            return '<td'+cls+'>'+esc(c)+'</td>';
+          }).join('')+'</tr>';
+        }).join('')+'</tbody></table></div>';
+    }
+    $('#content').innerHTML=html;
+    $('#csvBtn').onclick=function(){if(confirm('导出包含班级学籍信息的文件？请仅保存到受控位置。'))csv(rows,'史途班级学籍报告.csv');};
+  }).catch(function(e){
+    if(epoch!==revision||!state.admin)return;
+    $('#content').innerHTML='<div class="empty"><div class="glyph">！</div>报告加载失败：'+esc(e.message||'网络异常')+'。请检查网络或重新登录。</div>';
+  });
+}
+function csv(rows,name){
+  var s=rows.map(function(row){return row.map(function(c){
+    var v=String(c==null?'':c);if(/^[\s\u0000-\u001f]*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  var blob=new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  toast('已导出文件，请妥善保管并及时删除临时副本');
+}
+
+/* ---- 风云榜 ---- */
+var BOARD_LABEL=["综合榜", "总学识", "中国史学识", "世界史学识", "练习量", "有效首答率", "通关数", "订正榜", "连胜榜", "论道获胜", "最长连对", "功业", "馆藏", "学习日", "共建", "技巧采纳", "本关历史", "本关今日"],lessons=["第 1 关 · 西周至战国", "第 2 关 · 秦汉大一统", "第 3 关 · 分裂与交融", "第 4 关 · 隋唐盛衰", "第 5 关 · 辽宋夏金元", "第 6 关 · 明清与世界", "第 7 关 · 晚清变局", "第 8 关 · 共和与革命", "第 9 关 · 抗战与解放", "第 10 关 · 建设与改革", "第 11 关 · 古代文明", "第 12 关 · 中古世界", "第 13 关 · 海洋与思想", "第 14 关 · 近代政治制度", "第 15 关 · 工业与工运", "第 16 关 · 战争与革命", "第 17 关 · 冷战与多极化", "第 18 关 · 全球联系", "第 19 关 · 官制与选官", "第 20 关 · 赋役与经济", "第 21 关 · 思想与文化", "第 22 关 · 文化交流与传播", "第 23 关 · 中外同频", "第 24 关 · 中国共产党重要会议"];
+function viewBoard(){
+ const opts=BOARD_LABEL.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('');
+ const chapters=lessons.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('');
+ $('#content').innerHTML=head('风云榜单','与学生端使用相同的榜单编号',
+  '<select id="btab" aria-label="榜单">'+opts+'</select><select id="bchapter" aria-label="查询关卡" hidden>'+chapters+'</select><button id="refreshBoard" class="btn mini">刷新</button>')+'<div id="boardBody" role="status"></div>';
+ const dest=$('#boardBody'),scope=$('#btab'),chapter=$('#bchapter');let revision=0;
+ function load(){
+  const t=+scope.value,k=t>=16?+chapter.value:0,seq=++revision;
+  chapter.hidden=t<16;dest.textContent='正在查询…';
+  api('board',{tab:t,k:k},{silent:true}).then(r=>{
+   if(seq!==revision||!dest.isConnected)return;
+   const rows=r.rows||[];
+   if(!rows.length){dest.innerHTML='<div class="empty">该榜单暂无数据</div>';return}
+   dest.innerHTML='<div class="tbl-wrap"><table><thead><tr>'+['名次','学号','昵称',BOARD_LABEL[t],'学识','声望','积分'].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map((x,i)=>'<tr>'+[i+1,x.num,x.name,x.value,...[0,1,2].map(j=>(x.summary||[])[j]??'—')].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  }).catch(e=>{if(seq===revision&&dest.isConnected)dest.textContent='榜单暂时不可用，请刷新或重试。'+e.message});
+ }
+ chapter.onchange=scope.onchange=$('#refreshBoard').onclick=load;load();
+}
+
+/* ---- 茶楼审核 ---- */
+function viewNotes(){
+  var revision=epoch;api('notes').then(function(r){
+    var notes=r.notes||[];
+    var html=head('茶楼审核','采纳主帖奖励作者 20 通宝 · 可移除不当内容',
+      '<button class="btn mini" id="refreshNotes">刷新</button>');
+    if(!notes.length){html+='<div class="empty"><div class="glyph">茶</div>茶楼暂无留言</div>';}
+    else{
+      html+=notes.map(function(n){
+        var reps=(n.replies||[]).map(function(x){
+          return '<div class="reply"><b>'+esc(x.name)+'：</b>'+esc(x.text)+'</div>';}).join('');
+        return '<div class="note'+(n.adopt?' adopted':'')+'">'+
+          '<div class="meta"><b>'+esc(n.name)+'</b><span>学号 '+esc(n.num)+'</span><span>'+esc(n.time)+'</span>'+
+          (n.adopt?'<span class="badge">已采纳</span>':'')+'</div>'+
+          '<div class="text">'+esc(n.text)+'</div>'+
+          (reps?'<div class="replies">'+reps+'</div>':'')+
+          '<div class="acts">'+
+            '<button class="btn mini" data-adopt="'+esc(n.id)+'"'+(n.adopt?' disabled':'')+'>采纳 +20</button>'+
+            '<button class="btn mini danger" data-remove="'+esc(n.id)+'">移除</button>'+
+          '</div></div>';
+      }).join('');
+    }
+    $('#content').innerHTML=html;
+    $('#refreshNotes').onclick=viewNotes;
+    $$('[data-adopt]').forEach(function(b){b.onclick=function(){
+      b.disabled=true;api('adopt',{id:b.dataset.adopt}).then(function(){toast('已采纳，作者 +20 通宝');viewNotes();}).catch(function(){b.disabled=false});};});
+    $$('[data-remove]').forEach(function(b){b.onclick=function(){
+      if(!confirm('确认移除这条留言？'))return;
+      b.disabled=true;api('remove',{id:b.dataset.remove}).then(function(){toast('已移除');viewNotes();}).catch(function(){b.disabled=false});};});
+  }).catch(function(e){
+    if(epoch!==revision||!state.admin)return;
+    $('#content').innerHTML='<div class="empty">留言加载失败：'+esc(e.message||'网络异常')+'。可刷新重试。</div>';
+  });
+}
+
+/* ---- 课业设置 ---- */
+function viewConfig(){
+  var c=state.cfg||{limit:false,start:'18:30',end:'22:00',task:'',lesson:0};
+  var lessonOpts='';
+  for(var i=0;i<24;i++)lessonOpts+='<option value="'+i+'"'+(i===c.lesson?' selected':'')+'>'+esc(lessons[i])+'</option>';
+  $('#content').innerHTML=head('课业设置','复习、考试、错题与闯关始终开放；此处仅控制换装/议政/茶楼/对战时段')+
+    '<div class="cfg-grid">'+
+      '<div class="field"><label class="switch"><input type="checkbox" id="limit"'+(c.limit?' checked':'')+'>限制娱乐时间</label>'+
+        '<div class="hint">开启后仅在设定时段开放娱乐活动</div></div>'+
+      '<div class="field"><label>开放时段</label><div style="display:flex;gap:8px;align-items:center">'+
+        '<input type="time" id="from" value="'+esc(c.start)+'"><span>至</span><input type="time" id="until" value="'+esc(c.end)+'"></div></div>'+
+      '<div class="field"><label>今日任务</label><input id="task" maxlength="38" value="'+esc(c.task)+'" placeholder="留空取消指定复习"></div>'+
+      '<div class="field"><label>任务关卡（双倍另在玩法管理设置）</label><select id="lesson">'+lessonOpts+'</select></div>'+
+    '</div>'+
+    '<div class="actions"><button class="btn primary" id="saveCfg">保存设置</button>'+
+      '<button class="btn" id="resetCfg">恢复默认</button></div>';
+  $('#saveCfg').onclick=saveCfg;
+  $('#resetCfg').onclick=function(){
+    $('#limit').checked=false;$('#from').value='18:30';$('#until').value='22:00';
+    $('#task').value='';$('#lesson').value='0';toast('已填入默认值，点保存生效');
+  };
+}
+function saveCfg(){
+  var v={limit:$('#limit').checked,start:$('#from').value,end:$('#until').value,
+    task:$('#task').value,lesson:+$('#lesson').value};
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.end)||v.start===v.end){
+    toast('请填写有效时段',true);return;}
+  if(v.task.length>38){toast('今日任务最多 38 字',true);return;}
+  const save=$('#saveCfg');save.disabled=true;api('config',v).then(function(r){state.cfg=r.cfg||v;toast('教学设置已保存');}).catch(function(){}).finally(function(){save.disabled=false});
+}
+
+/* ---- 存储用量 ---- */
+function viewR3(){
+ const root=document.createElement('section');$('#content').replaceChildren(root);
+ root.textContent='正在读取本班规则…';
+ api('v4.policy').then(v=>{
+  const p=v.result||v;if(!root.isConnected)return;
+  root.innerHTML=head('本班玩法管理','各入口共用服务器上的本班权限')+
+  '<p><label><input id="pauseR" type="checkbox"> 暂停休闲写入</label></p><p><label><input id="marketR" type="checkbox"> 开放拍卖出价</label></p><p>已有竞价仍按原截止时间结算。</p><label>今日首次有效通关双倍通宝 <select id="lessonR"><option value="-1">关闭</option>'+lessons.map((l,i)=>'<option value="'+i+'">'+esc(l)+'</option>').join('')+'</select></label><p>最近指定日期 '+esc(p.bonusDay||'无')+'</p><button class="btn primary" id="saveR">保存今日设置</button> <button class="btn" id="auditR">查看操作记录</button><div id="logsR"></div>';
+  $('#pauseR').checked=p.paused;$('#marketR').checked=p.market;
+  $('#lessonR').value=String(p.bonusDay===new Date(Date.now()+28800000).toISOString().slice(0,10)?p.lesson:-1);
+  root.insertAdjacentHTML('beforeend','<h3>天梯周报 · 胜 +20，负 −12</h3><p>按每人该周最后一局计分，保留最近八个有比赛的周。分段依次为低于 900、900–999、1000–1099、1100–1199、1200 及以上。</p><div id="ladder4">加载中…</div>')
+  api('ladderReport').then(r=>{if(root.isConnected)$('#ladder4').innerHTML=r.weeks.map(w=>'<p>'+esc(w.week)+' 起 · '+w.games+' 场，'+w.players+' 人 · 总分净变动 '+w.delta+' · 中位数 '+w.median+' · 各段人数 '+w.bins.join(' / ')+'</p>').join('')||'暂无已结算比赛'}).catch(()=>{if(root.isConnected)$('#ladder4').textContent='周报加载失败'})
+  const c=state.cfg||{},open=m=>!c.limit||(c.start<c.end?m>=c.start&&m<c.end:m>=c.start||m<c.end)
+  const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+  const start=Date.now()<(p.effectiveAuction||0)?p.previousMinute??1320:p.auctionMinute??1320
+  const conflict=Array.from({length:30},(_,i)=>fmt(start+i)).some(v=>!open(v))
+  root.insertAdjacentHTML('beforeend','<hr><h3>拍卖与账号</h3><p>本周三 '+fmt(start)+'–'+fmt(start+30)+'。'+ (conflict?'与休闲时段冲突，请在开放时间提前委托，或勾选竞价例外。':'在休闲时段内。')+' 暂停或关闭拍卖优先。周二 18:00 开始委托后改时，次周生效。</p>'+
+  '<label>周三开场（北京，持续半小时）<select id="clockB">'+Array.from({length:48},(_,i)=>'<option value="'+30*i+'">'+fmt(i*30)+'</option>').join('')+'</select></label>'+
+  '<p><label><input type="checkbox" id="window3"> 现场时段额外允许竞价</label></p><p><label><input type="checkbox" id="lock3"> 暂停邀请码新建账号</label></p><p><label><input type="checkbox" id="pity3"> 个人第 60 抽至少 SSS（关闭时进度冻结），班级 SSR 保底独立生效</label></p>'+
+  '<h3>找回学号</h3><p>当面核验身份后操作。重置会作废旧登录码、口令及会话。合并仅允许把未登记的空号关闭并关联主号。</p><input id="main3" type="number" placeholder="保留学号"><input id="empty3" type="number" placeholder="误建空号，可不填"><button class="btn" id="recover3">重置并生成新码</button><p id="code3" style="overflow-wrap:anywhere"></p>')
+  $('#clockB').value=String(p.auctionMinute??1320)
+  const panel=document.createElement('div')
+  root.append(panel)
+  api('communityAudit').then(a=>{
+    if(!root.isConnected)return
+    panel.innerHTML='<hr><h3>互动管理</h3><p>暂停发言不影响学习。清理公开留言会移除该账号的建议、回复、新版广播及庄园留言。</p><select aria-label="互动管理学号" id="whoB">'+a.members.map(v=>'<option value="'+v.n+'">№'+v.n+' '+esc(v.name)+(v.quiet?' · 已禁言':'')+'</option>').join('')+'</select><p>'+
+       [['mute','暂停发言'],['unmute','恢复发言'],['profile','清除签名与头像'],['wall','清理公开留言']].map(([op,label])=>'<button class="btn" data-care="'+op+'">'+label+'</button>').join(' ')+'</p><h3>最近操作</h3>'+a.history.slice(0,10).map(r=>'<p>№'+r.n+' · '+esc(r.label)+' · '+esc(new Date(r.t).toLocaleString())+'</p>').join('')+'<h3>近期传音</h3>'+a.news.map(s=>'<p>'+esc(s)+'</p>').join('')+'<h3>虚拟通宝周账</h3>'+Object.entries(a.books).reverse().map(([w,b])=>'<p>'+esc(w)+'　新增 '+b.created+'　回收 '+b.burnt+'　转手 '+b.traded+'　入库 '+b.credit+'　出库 '+b.debit+'　托管 '+b.escrow+'</p>').join('')
+    panel.onclick=async e=>{
+      const op=e.target.dataset.care,n=+$('#whoB').value
+      if(!op||!n||!confirm('确认对 №'+n+' '+e.target.textContent+'？'))return
+      try{await api('moderate',{n,op});toast('已生效');if(root.isConnected)viewR3()}catch(e){toast(e.message)}
+    }
+  }).catch(()=>panel.textContent='互动管理读取失败，请刷新')
+  $('#window3').checked=!!p.auctionWindow;$('#lock3').checked=!!p.lockJoin;$('#pity3').checked=!!p.personal
+  $('#recover3').onclick=async function(){
+    const number=+$('#main3').value,duplicate=+$('#empty3').value
+    if(!number||!confirm('确认重置 '+number+' 号的登录凭据'+(duplicate?'，并关闭空号 '+duplicate:'')+'？'))return
+    this.disabled=true
+    try{const r=await api(duplicate?'mergeEmpty':'recoverAccount',{number,duplicate});$('#code3').textContent='请私下交给本人，离开页面即隐藏。'+r.code}finally{this.disabled=false}
+  }
+  $('#saveR').onclick=async function(){
+   this.disabled=true;try{await api('v4.manage',{paused:$('#pauseR').checked,market:$('#marketR').checked,auctionMinute:+$('#clockB').value,auctionWindow:$('#window3').checked,lockJoin:$('#lock3').checked,personal:$('#pity3').checked,lesson:+$('#lessonR').value});if(root.isConnected){toast('已保存');viewR3()}}catch{}finally{this.disabled=false}
+  };
+  $('#auditR').onclick=async function(){try{const r=await api('v4.audit');if(root.isConnected)$('#logsR').innerHTML=r.result.slice().reverse().map(x=>'<p>'+esc(new Date(x.at).toLocaleString())+' · '+esc(x.user)+' · '+esc(x.action)+'</p>').join('')||'暂无操作'}catch{}}
+ }).catch(()=>{root.textContent='本班暂未接入新版管理接口，请核对服务器版本。'})
+}
+
+function viewStorage(){
+  var revision=epoch;api('storage').then(function(r){
+    var mb=function(b){return (b/1048576).toFixed(2)+' MB';};
+    $('#content').innerHTML=head('存储用量',(r.mode==='postgres'?'PostgreSQL':'SQLite')+' · 主存档与快照')+
+      '<div class="stat-grid">'+
+        '<div class="stat"><b>'+mb(r.current||0)+'</b><span>主数据</span></div>'+
+        '<div class="stat"><b>'+(r.copies||0)+'</b><span>快照份数</span></div>'+
+        '<div class="stat"><b>'+mb(r.bytes||0)+'</b><span>快照合计</span></div>'+
+      '</div>'+
+      '<p style="font-size:12px;color:var(--ink-soft);line-height:1.9">'+
+      '· 主数据为逻辑存档大小，未含索引与日志，无法验证重启后的数据保留情况。<br>'+
+      '· 请在服务端确认快照周期与保存位置，并定期验证恢复。<br>'+
+      '· 平台账号剩余空间需到平台后台查看。</p>';
+  }).catch(function(e){
+    if(epoch!==revision||!state.admin)return;
+    $('#content').innerHTML='<div class="empty">用量加载失败：'+esc(e.message||'网络异常')+'。可重新进入此页重试。</div>';
+  });
+}
+
+/* ---- 启动 ---- */
+$('#loginBtn').onclick=login;
+$('#pass').addEventListener('keydown',function(e){if(e.key==='Enter')login();});
+$$('.tab').forEach(function(b){b.onclick=function(){cur=b.dataset.tab;render();};});
+// 登录令牌只保存在当前页面内存中；刷新后需重新登录。
+})();
+</script>
+</body>
+</html>

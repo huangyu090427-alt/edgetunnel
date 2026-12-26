@@ -1,0 +1,269 @@
+#hall40 {
+  width: min(920px, 96vw);
+  height: 94dvh;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ab8345;
+  border-radius: 16px;
+  color: #342716;
+  background: #f4eddb;
+  overflow: auto;
+  font: 16px/1.6 system-ui;
+  box-shadow: 0 20px 100px #151b1c66;
+  overscroll-behavior: contain;
+}
+#hall40::backdrop {
+  background: #0a1927cb;
+  backdrop-filter: blur(6px);
+}
+#hall40 header,
+#hall40 nav,
+#hall40 .tiers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#hall40 header {
+  background: #123a40;
+  color: #ffe9b7;
+  padding: 10px 4%;
+  font: 700 20px serif;
+}
+#hall40 nav {
+  overflow: auto;
+  justify-content: flex-start;
+  background: #163e43;
+  padding: 3px 3% 10px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#hall40 button,
+#hall40 input,
+#hall40 select {
+  padding: 9px 13px;
+  border: 1px solid #b99b63;
+  border-radius: 7px;
+  font: inherit;
+  max-width: 100%;
+  margin: 4px;
+  background: #fffcf2;
+  color: #35311e;
+  min-height: 42px;
+}
+#hall40 input[type='number'] {
+  width: 120px;
+}
+#hall40 button {
+  cursor: pointer;
+  font-weight: 600;
+  background: #8d3724;
+  color: white;
+  border-color: transparent;
+}
+#hall40 button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#hall40 nav button {
+  flex: none;
+  background: transparent;
+  color: #f7e8c0;
+  margin: 0;
+}
+#hall40 nav button:disabled,
+#hall40 header button {
+  background: #efcd88;
+  color: #382b17;
+  opacity: 1;
+}
+#hall40 button:enabled:hover {
+  filter: brightness(1.18);
+  box-shadow: 0 0 0 1px #dea851;
+}
+#hall40 main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 14px;
+  padding: 0 4% 32px;
+  overflow-wrap: anywhere;
+}
+#hall40 .wallet {
+  text-align: center;
+  font-weight: bold;
+  padding: 14px;
+  color: #74402a;
+}
+#hall40 section,
+#hall40 article {
+  border: 1px solid #d8bf95;
+  background: #fffaf0;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+#hall40 article {
+  grid-column: 1/-1;
+  background:
+    linear-gradient(95deg, #102f35f7, #102f35a6),
+    url('/cabinet.webp') center 44% / cover;
+  color: white;
+  padding: 24px 5%;
+}
+#hall40 h2,
+#hall40 h3 {
+  margin: 0 0 12px;
+  font: bold 22px serif;
+  color: #76301f;
+}
+#hall40 h2 {
+  font-size: 34px;
+  color: #ffe3ab;
+}
+#hall40 article img {
+  float: right;
+  width: 22%;
+  max-height: 170px;
+  object-fit: contain;
+}
+#hall40 progress {
+  width: 100%;
+  accent-color: #efbd6e;
+}
+#hall40 .tiers div {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+}
+#hall40 .got {
+  color: #ffda8b;
+}
+#hall40 aside {
+  margin: 0 4% 14px;
+  background: #fae1a9;
+  padding: 12px;
+  border-left: 4px solid #a84127;
+  animation: reveal40 0.35s ease-out;
+}
+@keyframes reveal40 {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 540px) {
+  #hall40 header {
+    font-size: 16px;
+  }
+  #hall40 main {
+    grid-template-columns: 100%;
+  }
+  #hall40 .tiers div {
+    font-size: 12px;
+  }
+}
+#hall40 h2 small {
+  color: #f4e7cd;
+}
+#hall40 nav {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+#hall40 nav button {
+  padding: 5px 0;
+  font-size: 15px;
+}
+@media (max-width: 740px) {
+  #hall40 nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #hall40 nav button {
+    font-size: 14px;
+    min-height: 37px;
+  }
+}
+#hall40 header {
+  position: relative;
+}
+#hall40 nav:focus-within {
+  scroll-margin-top: 6px;
+}
+#hall40 button:focus-visible {
+  outline: 3px solid #eea331;
+}
+#hall40 article img {
+  border-radius: 10px;
+}
+#hall40 .tiers div {
+  min-width: 0;
+}
+#hall40 .tiers svg {
+  height: auto;
+  max-height: 100px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #hall40 aside {
+    animation: none;
+  }
+}
+#puzzle .focus40:not(:disabled) {
+  outline: 2px solid #cc8426;
+  outline-offset: -3px;
+}
+.home40 .hub40{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:12px}
+.home40 .portal40,.paths40{background:#142d3b;border:1px solid #b69155;border-radius:14px;color:#ffe3a6}
+.home40 .portal40{position:relative;overflow:hidden;text-align:left;padding:16px 6%;isolation:isolate;background:linear-gradient(95deg,#0c263c 10%,#183956b0,transparent),var(--a) 66.666% center/402% auto}
+.portal40:after{content:"";position:absolute;z-index:-1;right:0;bottom:-70%;width:52%;height:174%;background:var(--c12) center top/contain no-repeat}
+.portal40 span,.portal40 strong{font:700 30px serif;margin-right:16px}
+.portal40 strong{color:#132739;background:#ffde92;border-radius:6px;padding:3px 12px;font-size:18px}
+.portal40 small{display:block;color:white;padding-top:10px;letter-spacing:2px}
+.paths40{display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
+.paths40 .plain{color:inherit;justify-content:center;min-height:41px;font-size:16px}
+.paths40 .plain:hover{background:#315363}
+#hall40.summoning{background:#081629;color:#fff0c6;border-color:#96754a}
+#hall40.summoning header,#hall40.summoning nav{background:#0c2034}
+#hall40.summoning .wallet{color:#ffdda2;border-top:1px solid #cfa67455}
+#hall40.summoning main{padding:0 2% 25px}
+#hall40.summoning section{background:#12243a;color:#e4dfd3;border-color:#776347}
+#hall40.summoning h3{color:#ffd690}
+.summon40,.unseal{grid-column:1/-1;text-align:center;position:relative;isolation:isolate;overflow:hidden;border:1px solid #b9995f99;border-radius:12px;padding:20px 8px 10px;background:radial-gradient(ellipse at 50% 35%,#20759570,transparent 60%),linear-gradient(#06112462,#081326c9 64%,#091627),var(--a) 66.666% 38%/402% auto}
+.summon40:before,.unseal:before{content:"";position:absolute;inset:-60px 0;z-index:-1;background:radial-gradient(circle,#fff3b7 1px,transparent 1.6px) 0 0/83px 79px,radial-gradient(circle,#ffda96 1px,transparent 1.7px) 20px 32px/131px 117px;animation:glow40 7s linear infinite}
+.dial40{width:clamp(144px,24vh,246px);aspect-ratio:1;margin:6px auto 20px;display:grid;place-items:center;position:relative;border-radius:50%;background:radial-gradient(#f7cc6566,#07315d8c 62%,transparent 63%);box-shadow:0 0 44px #69c7ee6b}
+.dial40 i,.dial40 i:after,.dial40 i:before{content:"";position:absolute;inset:0;border:1px solid #ffdc92;border-radius:50%}
+.dial40 i{animation:spin40 50s infinite linear;outline:4px dotted #ffd89599;outline-offset:4px}
+.dial40 i:before{inset:13%;border-radius:0;transform:rotate(45deg);box-shadow:0 0 12px #ffc573}
+.dial40 i:after{inset:7%;border:3px double #ffe4a0}
+.dial40 svg,.relicCard svg{width:78%;height:auto;filter:drop-shadow(0 5px 5px #0009);position:relative}
+#hall40 .summon40 h2{margin:0;color:#ffe1a8;text-shadow:0 3px 9px #000;font:700 32px serif}
+.summon40 p{margin:8px auto 14px;color:#fff2cd;font-size:14px}
+#hall40 .drawBtns button{width:clamp(112px,42%,210px);background:linear-gradient(#24486b,#122c47);box-shadow:inset 0 0 0 3px #13253f;border:1px solid #ffdfa5;color:#ffe3a7;font-weight:bold;min-height:50px;padding:8px 4px}
+#hall40 .drawBtns button+button{background:linear-gradient(#ffe5a6,#d39a46);color:#452606;box-shadow:inset 0 0 0 3px #bc863b}
+#hall40 .shortcuts button{background:transparent;color:#e9c692;font-size:14px;padding:4px 8px}
+.hand40{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px auto;max-width:780px;perspective:1000px}
+.hand40.single40{grid-template-columns:1fr;max-width:182px}
+.relicCard{display:grid;justify-items:center;align-content:center;min-width:0;padding:10px 0;border:1px solid var(--rarity);border-radius:9px;color:var(--rarity);background:linear-gradient(155deg,#14253f 25%,#0008),var(--rarity);box-shadow:inset 0 0 0 4px #071629,0 0 10px #0006;animation:card40 .58s var(--delay) both}
+.relicCard b{font:bold 23px Georgia}
+.relicCard small{color:#fff2d5;font-size:12px}
+.unseal{padding:140px 0;font:bold 28px serif}
+@keyframes card40{from{transform:rotateY(-110deg) scale(.6);opacity:0}60%{filter:brightness(1.7)}to{transform:none;opacity:1}}
+@keyframes glow40{from{opacity:.25;transform:translateY(25px)}50%{opacity:.85}to{opacity:.25;transform:translateY(-54px)}}
+@keyframes spin40{to{transform:rotate(360deg)}}
+@media(max-width:720px){
+.home40 .hub40{grid-template-columns:1fr;gap:6px}
+.home40 .portal40{padding:12px 5%}
+.paths40 .plain{font-size:14px;padding:2px;min-height:34px}
+.hand40:not(.single40){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.hand40:not(.single40) .relicCard{font-size:11px;box-shadow:none}
+.hand40:not(.single40) b{font-size:16px}
+.hand40:not(.single40) small{font-size:10px}
+#hall40 .summon40 h2{font-size:26px}
+.summon40{padding:18px 4px 6px}
+}
+@media(prefers-reduced-motion:reduce){.dial40 i,.summon40:before,.relicCard{animation:none}}
+.home40 button.portal40{display:block;text-align:left;min-height:98px}
+.home40 .portal40 span,.home40 .portal40 strong{display:inline-block;white-space:nowrap;vertical-align:middle}
+.home40 .portal40 small{display:block;letter-spacing:1px}
+@media(max-width:460px){.home40 .portal40 span{font-size:24px}.home40 .portal40 strong{font-size:16px}.home40 .portal40 small{font-size:12px}}

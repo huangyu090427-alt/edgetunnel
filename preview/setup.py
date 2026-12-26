@@ -1,0 +1,8 @@
+from pathlib import Path
+p=Path('public/index.html');s=p.read_text().replace('史途 3.5 · 今日研习','史途 4.0 · 双城周议').replace('<script defer src="/hall.js">','<link rel="stylesheet" href="/palace.css"><script defer src="/realm.js"></script><script defer src="/hall.js">').replace('function home(){','function home(){view=0;run=null;room=null;if(window.palace40)return palace40();home35()}\nfunction home35(){').replace('}else boot()</script>', '}else boot()</script>')
+p.write_text(s)
+p=Path('public/hall.js');s=p.read_text().replace('  function page() {',Path('preview/lobby.part').read_text()+'\n  function page() {').replace("  const tabs = ['周卷'", "  const tabs = ['周卷'").replace("'信箱', '展馆']","'信箱', '展馆','角色','排位','榜单','谏言','灵宠','商会','国策','拜访','账户']").replace('    if (tab === 0)','    if(tab>=10)return extraPage()\n    if (tab === 0)').replace("  function more() {","  function extraPage(){return '加载中'}\n  function more() {")
+p.write_text(s)
+p=Path('server.mjs');s=p.read_text().replace("  'hall.js',","  'hall.js','realm.js','palace.css',");p.write_text(s)
+p=Path('preview/build.py');s=p.read_text().replace("Path('Shitu/public')","Path('public')").replace('src="/hall.js"', 'src="/hall.js"').replace('<script defer src="/hall.js">','<link rel="stylesheet" href="/palace.css"><script defer src="/realm.js"></script><script defer src="/hall.js">').replace("(base/'hall.css').read_text()","(base/'hall.css').read_text()+(base/'palace.css').read_text()").replace("js=js[js.index", "js=(base/'realm.js').read_text()+';\\n'+js[js.index".replace('\\n','\\n')).replace("scratch/demo","preview/demo").replace('hall40(1)','home()').replace("Path('shared/Shitu-4.0-Draw.html')","Path('../shared/Shitu-4.0-Palace.html')")
+p.write_text(s)
