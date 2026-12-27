@@ -1,45 +1,44 @@
-import {postgres} from './server/postgres.mjs'
-import {readFileSync,writeFileSync,existsSync} from 'node:fs'
-import {DatabaseSync} from 'node:sqlite'
-import {createHash} from 'node:crypto'
-import {split,joinState} from './server/parts.mjs'
-import {deepStrictEqual} from 'node:assert/strict'
+import { postgres } from './server/postgres.mjs'
+import { writeFileSync } from 'node:fs'
+import { readSnapshot } from './server/snapshots.mjs'
+import { hash, failSafely, prepareCopy, requireMatch, inspect } from './server/reconcile.mjs'
+
 const [op,path,date]=process.argv.slice(2)
-const db=postgres()
-const hash=s=>createHash('sha256').update(s).digest('hex')
-function sqlite(){
-  if(existsSync(path+'-wal'))throw Error('请使用独立的 SQLite 快照')
-  const src=new DatabaseSync(path,{readOnly:true})
-  try{
-    if(src.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('源库损坏')
-    const state=JSON.parse(src.prepare('SELECT body FROM state WHERE id=1').get().body)
-    return {state,...Object.fromEntries(['journal','archive','receipts'].map(k=>[k,src.prepare('SELECT * FROM '+k).all()]))}
-  }finally{src.close()}
-}
-function read(){
-  const {body,digest}=JSON.parse(readFileSync(path,'utf8'))
-  if(hash(body)!==digest)throw Error('快照校验失败')
-  return JSON.parse(body)
-}
-try{
-  if(op==='init')await db.initialize()
-  else if(op==='export'){
-    const body=JSON.stringify(await db.exportCopy(date))
-    writeFileSync(path,JSON.stringify({body,digest:hash(body)}),{flag:'wx',mode:0o600})
-  }else if(['restore','import-sqlite'].includes(op)){
-    const copy=op==='restore'?read():sqlite()
-    copy.state.sessions={}
-    const data=split(copy.state)
-    deepStrictEqual(joinState(data.meta,data.rows),copy.state)
-    await db.initialize(copy)
-    const saved=await db.exportCopy()
-    deepStrictEqual(saved.state,copy.state)
-    for(const k of ['journal','receipts','archive'])if(saved[k].length!==(copy[k]?.length||0))throw Error('日志数量不符')
-    console.log('已核对账号及存档，学生数',Object.keys(saved.state.users).length-1)
-  }else if(op==='check')await db.ready()
-  else throw Error('使用 init、check、export 文件 [日期]、restore 文件 或 import-sqlite 快照')
-  console.log(op,'OK')
+process.umask(0o077)
+let db
+try {
+  if(['restore','import-sqlite','verify'].includes(op)){
+    const snap=readSnapshot(path)
+    requireMatch(snap.copy && (op==='verify'||snap.format===(op==='restore'?'postgres-export':'sqlite')),
+      '源类型不匹配，请先用 node migrate.mjs --probe 检查')
+    const {copy,report}=prepareCopy(snap.copy)
+    db=postgres()
+    let status='verified'
+    if(op!=='verify'){
+      try{
+        await db.initialize(copy)
+        status='imported'
+      }catch(e){
+        if(e.code!=='42P06')throw e
+        // An import may be retried after a lost acknowledgment. No write to an existing schema.
+        status='unchanged'
+      }
+    }
+    await db.verify(copy)
+    console.log(JSON.stringify({op,status,students:report.accounts.length-1,money:report.money,logs:report.logs}))
+  } else if(['init','check','export'].includes(op)){
+    db=postgres()
+    if(op==='init')await db.initialize()
+    else if(op==='check')await db.ready()
+    else {
+      requireMatch(path && (!date||/^\d{4}-\d{2}-\d{2}$/.test(date)), '导出需新文件名，日期格式 YYYY-MM-DD')
+      const copy=await db.exportCopy(date)
+      inspect(copy)
+      const body=JSON.stringify(copy)
+      writeFileSync(path,JSON.stringify({body,digest:hash(body)}),{flag:'wx',mode:0o600})
+    }
+    console.log(op,'OK')
+  }else throw Error('使用 init、check、export 文件 [日期]、restore 文件、import-sqlite 快照 或 verify 快照')
 }catch(e){
-  console.error('处理失败，请检查私有 schema、连接和源文件',e.code||'invalid')
-  process.exitCode=1
-}finally{await db.close()}
+  failSafely(e)
+}finally{await db?.close()}

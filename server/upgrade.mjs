@@ -2,8 +2,9 @@ import '../public/realm.js'
 import '../public/campaign.js'
 const item = (v) => (typeof v === 'string' ? v.replace(/^SR·/, 'SSS·').replace(/^E·/, 'D·') : v)
 // Migrate live ownership only. Receipts, journals, closed lots and past draws retain their original labels.
+export const supportedVersion = v => v === undefined || [3, 4, 5, 6].includes(v)
 export function upgrade(s) {
-  if (s.schema > 6) throw Error('数据库版本过新')
+  if (!supportedVersion(s.schema)) throw Error('无法识别数据库版本')
   if (s.schema === 6) return
   if (!s.schema || s.schema < 4) upgrade4(s)
   for (const q of Object.values(s.r.players)) if (q.ex) Voyage.init(q.ex)
