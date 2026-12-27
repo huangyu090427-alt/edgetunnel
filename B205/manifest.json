@@ -1,0 +1,56 @@
+{
+  "file": "Shitu-B2-05-dev.zip",
+  "size": 30882917,
+  "sha256": "cce84d6af3590f28466c7935f0c5876e73a7b961742ad0d7f2e28f3df2c70a66",
+  "parts": [
+    {
+      "name": "Shitu-B2-05-dev.part01",
+      "offset": 0,
+      "size": 4718592,
+      "sha256": "75b3fe3c01ec30f56259340a8afbd1e7803ac7582badb56092f8a85bfe23dac1",
+      "git_blob_sha1": "ef3b375a55e2e8e10cd393fe805107f6d6a021dd"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part02",
+      "offset": 4718592,
+      "size": 4718592,
+      "sha256": "51b624cdd040045b9509085848cb67533b1ec83529d5d75632a471c13e973b9d",
+      "git_blob_sha1": "9329f426642a185d0a3337e2a52c749b469d37c2"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part03",
+      "offset": 9437184,
+      "size": 4718592,
+      "sha256": "aee966396bfb4fd71289f459542626bb3c52733d2f0bb5af3dc98e191d1ea5f2",
+      "git_blob_sha1": "e45db3ab7d1559fcb7481e78824d11f3f1c20462"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part04",
+      "offset": 14155776,
+      "size": 4718592,
+      "sha256": "2e1ab460fbcb104b7bd638aacf60924280412a7461cef968c7fc110a5a9c888b",
+      "git_blob_sha1": "ace10ede80e4b8817047212f2ca22f4422c3cd2b"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part05",
+      "offset": 18874368,
+      "size": 4718592,
+      "sha256": "1f502c2140b609a995f450ad6b68572f9227f79033197f4dac3fddce28b54ade",
+      "git_blob_sha1": "163aa6dec17263ce461a5169bccac630df930800"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part06",
+      "offset": 23592960,
+      "size": 4718592,
+      "sha256": "c057f6906bc5602f43268dfbda21ec5ffa2955695ccec9ca53716abee58704e4",
+      "git_blob_sha1": "438c55ca6c61c5bcc42a453f3b126b2dade6ff14"
+    },
+    {
+      "name": "Shitu-B2-05-dev.part07",
+      "offset": 28311552,
+      "size": 2571365,
+      "sha256": "ac51f139f9a97b89d923d8bddf71b1ad492963571cf315ac23479acf37be6b89",
+      "git_blob_sha1": "b92b78b2c8243cf22381764f79dd7ffd0cfc9847"
+    }
+  ]
+}
