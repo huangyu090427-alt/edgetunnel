@@ -11,11 +11,8 @@ const paths={
 }
  paths.seal='M599 461a36 36 0 1 0 0 72a36 36 0 1 0 0-72'
  const masks=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
- let assets
  const redSrc='/red.webp'
- const source=()=> assets ??= Promise.all([redSrc,'/blue.webp'].map(async src=>{
-   const img=new Image(); img.src=src; await img.decode(); return img
- })).catch(e=>{assets=null;throw e})
+ const source=()=>Promise.all([redSrc,'/blue.webp'].map(ShituLook.image))
  const supports=(id,m)=>Number(id)===1 && !!m?.layered
  function colors(m){
    const [hair,head,coat,feet]=m.look
@@ -34,8 +31,9 @@ const paths={
  async function draw(ctx,m){
    const art=await source()
    const [hair,head,base,feet,seal]=colors(m)
-   const c=document.createElement('canvas'); c.width=1024;c.height=1536
-   const g=c.getContext('2d')
+   const g=ctx
+   g.save()
+   g.scale(800/1024,1200/1536)
    function swap(k,v,from=base){
      if(v===from)return
      g.save();g.clip(masks[k]);g.clearRect(0,0,1024,1536);g.drawImage(art[v],0,0);g.restore()
@@ -50,7 +48,7 @@ const paths={
      shade(g,'#544595',0,118,472,711);g.restore()
    }
    if(dyes[m.dye])shade(g,dyes[m.dye],0,1005,1024,490)
-   ctx.drawImage(c,0,0,800,1200)
+   g.restore()
  }
  function tailor(ctx,m){
    const [hair,crown,coat,boot,pin]=colors(m)

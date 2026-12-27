@@ -78,6 +78,43 @@ globalThis.Tailor = (() => {
     }
   }
   const allowed = (x, h, c) => Number.isInteger(c) && c >= 0 && c < 3 && x.heroes[h] >= need[c]
+  // Slot IDs 1 / 2 in this capsule are independent of unlock IDs for the historic 4-slot looks.
+  const isMix = (hero, cut) => hero === 1 && cut?.length === 7 && cut[0] === 1
+  const capsule = [
+    { slot: '上衣', names: ['玉兰纱袖', '玄羽护腕'] },
+    { slot: '下装', names: ['流萤百褶', '飞凤长裳'] },
+    { slot: '鞋履', names: ['杏花锦履', '铜扣马靴'] },
+  ]
+  const capsuleArt = ['/zw-portrait.webp', '/zw-skirts.webp', '/zw-tops.webp']
+  const defaults = h => h === 1 ? [1,-1,-1,-1,1,1,1] : [1,-1,-1,-1]
+  function validSet(x, h, set) {
+    return Array.isArray(set) && (set.length === 4 || isMix(h, set)) &&
+      Array.from(set).every((k,i) => i < 4 ? ((i > 0 && k === -1) || allowed(x,h,k)) : (k === 1 || k === 2))
+  }
+  function caption(v) {
+    const h = v.characterId ?? v.hero
+    if (isMix(h,v.cut)) return ['玉兰', '玄羽'][v.cut[4]-1] + ' · ' + ['流萤', '飞凤'][v.cut[5]-1]
+    return types[v.cut?.[0]] || '典藏'
+  }
+  // All atlas crops refer to isolated, alpha-masked items, never to areas of a finished outfit.
+  // Coordinates use a 1200 × 1800 stage. Origins align the neck, sash and heels on x=600.
+  const layers = {
+    hair: [0,0,900,1024,196,8,562.5,640],
+    boots: [[960,0,410,430,451,1497,298,286],[960,435,410,589,451,1360,298,423]],
+    skirts: [[0,0,768,1024,207,730,768,938],[768,0,768,1024,226,730,768,938]],
+    tops: [[0,0,768,1024,193,212,768,1024],[768,0,768,1024,232,212,768,1024]],
+  }
+  async function drawCapsule(c,m,image) {
+    const [portrait,skirts,tops] = await Promise.all(capsuleArt.map(image))
+    const [, , , , upper,lower,boot] = m.cut
+    c.save()
+    c.scale(2/3, 2/3)
+    c.drawImage(portrait,...layers.hair)
+    c.drawImage(portrait,...layers.boots[boot-1])
+    c.drawImage(skirts,...layers.skirts[lower-1])
+    c.drawImage(tops,...layers.tops[upper-1])
+    c.restore()
+  }
   function run({ a, d, x, require }) {
     let h = d.hero
     require(Number.isInteger(h) && h >= 0 && h < 8)
@@ -92,9 +129,7 @@ globalThis.Tailor = (() => {
       return '已还原角色外观，装备属性不变'
     }
     const { set, slot } = d
-    require(Array.isArray(set) &&
-      set.length === 4 &&
-      set.every((c, i) => allowed(x, h, c) || (i > 0 && c === -1)), '试穿中有未解锁部件')
+    require(validSet(x, h, set), '试穿中有未解锁或不兼容的部件')
     require(Number.isInteger(slot) && slot >= 0 && slot < 3)
     ;(x.wardrobes[h] ??= {})[slot] = [...set]
     x.styles[h] = [...set]
@@ -198,6 +233,11 @@ globalThis.Tailor = (() => {
         }
       c.restore()
     }
+    if (isMix(h,m.cut)) {
+      await drawCapsule(c,m,image)
+      if (!baseOnly) jewels(c,m,0)
+      return
+    }
     const original = h === 1 && cut === 0,
       img = await image(original ? ShituA3.redSrc : heroArt[h])
     const col = h === 1 ? cut - 1 : cut,
@@ -235,7 +275,7 @@ globalThis.Tailor = (() => {
     if (pin >= 0) {
       const px = [348, 344, 356, 348, 348, 347, 332, 330][h]
       c.save()
-      c.translate(px, cut === 0 ? 81 : 98)
+      c.translate(isMix(h,m.cut) ? 316 : px, cut === 0 ? 81 : 98)
       // Two bead chains on the comb. Each link inherits the bend of its parent.
       for (let k = 0; k < 2; k++) {
         c.save()
@@ -277,8 +317,8 @@ globalThis.Tailor = (() => {
     if (pendant >= 0) {
       c.save()
       c.translate(
-        [465, 340, 352, 401, 449, 452, 430, 425][h],
-        [482, 443, 430, 405, 414, 450, 446, 414][h],
+        isMix(h,m.cut) ? 458 : [465, 340, 352, 401, 449, 452, 430, 425][h],
+        isMix(h,m.cut) ? 534 : [482, 443, 430, 405, 414, 450, 446, 414][h],
       )
       c.rotate(-0.119 * wind)
       c.strokeStyle = '#f5cf84'
@@ -302,22 +342,27 @@ globalThis.Tailor = (() => {
       c.restore()
     }
   }
-  function animate(node, m) {
+  function animate(node, m, current = () => true) {
     if (!m.cut || (m.cut[2] < 0 && m.cut[3] < 0) || !node.closest('.asc7') || Journey.reduced()) return
     const c = node.getContext('2d')
     const base = document.createElement('canvas')
-    base.width = 800
-    base.height = 1200
+    base.width = node.width
+    base.height = node.height
     const ctx = base.getContext('2d')
+    ctx.scale(base.width/800,base.height/1200)
+    ctx.imageSmoothingQuality='high'
     let prev = 0
     function tick(now) {
-      if (!node.isConnected || node.closest('dialog:not([open])')) return
+      if (!current() || !node.isConnected || node.closest('dialog:not([open])')) return
       if (now - prev > 50) {
         const paused = Journey.reduced()
         if (!document.hidden && (!node.closest('.hero40') || !document.querySelector('dialog[open]'))) {
-          c.clearRect(0, 0, 800, 1200)
+          c.clearRect(0, 0, node.width, node.height)
           c.drawImage(base, 0, 0)
+          c.save()
+          c.scale(node.width/800,node.height/1200)
           jewels(c, m, paused ? 0 : now / 1000)
+          c.restore()
           node.dataset.motion = paused ? 'off' : 'on'
         }
         if (paused) return
@@ -514,5 +559,5 @@ globalThis.Tailor = (() => {
     title: '衣橱',
     page,
   })
-  return { types, draw, allowed, stories, animate }
+  return { types, draw, allowed, stories, animate, isMix, caption, validSet, capsule }
 })()
