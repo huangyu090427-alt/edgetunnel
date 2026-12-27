@@ -7,9 +7,17 @@ globalThis.ShituLook = (() => {
       im.src = src
       images.set(
         src,
-        im.decode().then(() => im),
+        im.decode().then(() => im).catch(e=>{
+          if(images.get(src)===promise) images.delete(src)
+          throw e
+        }),
       )
-      if (images.size > 48) images.delete(images.keys().next().value)
+      const promise=images.get(src)
+      if (images.size > 8) images.delete(images.keys().next().value)
+    } else {
+      const entry=images.get(src)
+      images.delete(src)
+      images.set(src,entry)
     }
     return images.get(src)
   }
@@ -55,7 +63,7 @@ globalThis.ShituLook = (() => {
   function markup(v, { preview, avatar = false, height = 0 } = {}) {
     const value = model(v, preview)
     return (
-      '<canvas class="look4" role="img" aria-label="' +
+      '<canvas width="160" height="'+(avatar?160:240)+'" class="look4" role="img" aria-label="' +
       value.name +
       '" data-avatar="' +
       Number(avatar) +
@@ -151,82 +159,119 @@ globalThis.ShituLook = (() => {
       c.fillText('史', 620, 630)
     }
   }
-  async function render(m) {
+  function sourceWidth(m) {
+    if (Tailor.isMix(m.characterId,m.cut)) return 1200
+    if (m.cut) return m.characterId === 1 ? (m.cut[0]===0 ? 1024 : 724) : 684
+    if (ShituA3.supports(m.characterId,m)) return 1024
+    return 800
+  }
+  // All drawing commands use the same virtual viewport, without flattening to 800 px first.
+  async function render(m, { width=sourceWidth(m), head=false }={}) {
     const frame = document.createElement('canvas')
-    frame.width = 800
-    frame.height = 1200
+    frame.width = width
+    frame.height = head ? width : Math.round(width * 1.5)
     const ctx = frame.getContext('2d')
-    if (m.cut) {
-      await Tailor.draw(ctx, m, image)
-      return frame
-    }
-    const adapter = globalThis.ShituA3
-    if (adapter?.supports?.(m.characterId, m)) {
-      ctx.save()
-      try {
-        if ((await adapter.draw(ctx, m)) !== false) return frame
-      } catch (e) {
-        console.warn('A3 资源不可用，使用后备外观', e)
-      } finally {
-        ctx.restore()
-      }
-      ctx.clearRect(0, 0, 800, 1200)
-    }
-    if (m.layered && globalThis.DressLayers?.[m.characterId]) await layers(ctx, m)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+    if (head) {
+      const [x, y] = m.cut ? [50, 11] :
+        m.layered && m.characterId === 1 ? [51, 13] : faces[m.characterId][m.outfit]
+      const size = 330
+      ctx.scale(width / size, width / size)
+      ctx.translate(size / 2 - x * 8, -Math.max(0, y * 12 - size / 2))
+    } else ctx.scale(frame.width / 800, frame.height / 1200)
+    if (m.cut) await Tailor.draw(ctx, m, image)
+    else if (ShituA3.supports(m.characterId,m)) await ShituA3.draw(ctx,m)
+    else if (m.layered && globalThis.DressLayers?.[m.characterId]) await layers(ctx, m)
     else {
       await legacy(ctx, m)
-      if (m.layered) adapter?.tailor?.(ctx, m)
+      if (m.layered) ShituA3.tailor(ctx,m)
     }
     return frame
   }
-  function hydrate(root) {
-    const cache = new Map()
-    for (const node of root.querySelectorAll('canvas[data-figure]')) {
-      const key = node.dataset.figure,
-        m = JSON.parse(decodeURIComponent(key)),
-        head = node.dataset.avatar === '1'
-      if (!cache.has(key)) cache.set(key, render(m))
-      cache
-        .get(key)
-        .then((frame) => {
-          if (!node.isConnected) return
-          node.width = head ? 150 : 800
-          node.height = head ? 150 : 1200
-          const ctx = node.getContext('2d')
-          if (head) {
-            const [x, y] = m.cut
-                ? [50, 11]
-                : m.layered && m.characterId === 1
-                  ? [51, 13]
-                  : faces[m.characterId][m.outfit],
-              size = 330
-            ctx.drawImage(
-              frame,
-              x * 8 - size / 2,
-              Math.max(0, y * 12 - size / 2),
-              size,
-              size,
-              0,
-              0,
-              150,
-              150,
-            )
-          } else ctx.drawImage(frame, 0, 0)
-          node.dataset.ready = '1'
-          if (!head) globalThis.Tailor?.animate(node, m)
-        })
-        .catch((e) => {
-          node.dataset.ready = 'error'
-          console.error(e)
-        })
+  const active = new WeakMap()
+  const frames = [new Map(),new Map()]
+  const work=[]
+  let running=0
+  function pump() {
+    while (running < 3 && work.length) {
+      const task=work.shift()
+      running++
+      task().finally(()=>{ running--; pump() })
     }
   }
+  function request(node) {
+    if (!node.isConnected || !node.dataset.figure) return
+    const profile=node.dataset.figure, m=JSON.parse(decodeURIComponent(profile)),
+      head=node.dataset.avatar==='1', dpr=window.devicePixelRatio || 1,
+      css=Math.min(node.clientWidth, node.clientHeight * (head ? 1 : 2/3)),
+      width=head ? Math.min(300,Math.max(80,Math.ceil(css*dpr))) :
+        Math.min(sourceWidth(m),Math.max(64,Math.ceil(css*dpr/2)*2)),
+      cache=frames[Number(head)], key=width+':'+profile
+    const old=active.get(node)
+    if(old?.key===key && old?.head===head && node.dataset.ready!=='error')return
+    const token={key,head}
+    active.set(node,token)
+    const current=()=>active.get(node)===token && node.isConnected && node.dataset.figure===profile
+    delete node.dataset.ready
+    const found=cache.get(key)
+    const promise=found || new Promise((resolve,reject)=>{
+      work.push(async()=>{
+        try{resolve(await render(m,{width,head}))}catch(e){reject(e)}
+      })
+      pump()
+    })
+    cache.delete(key)
+    cache.set(key,promise)
+    // Worst case 3 × 1200 × 1800 RGBA plus 12 small portraits. Never reuse one for the other.
+    if(cache.size>(head?12:3))cache.delete(cache.keys().next().value)
+    promise.then(frame=>{
+      if(!current())return
+      node.width=frame.width
+      node.height=frame.height
+      node.getContext('2d').drawImage(frame,0,0)
+      node.dataset.ready='1'
+      node.dataset.nativeWidth=sourceWidth(m)
+      node.dataset.displayDpr=String(dpr)
+      node.dataset.pipeline=Tailor.isMix(m.characterId,m.cut)?'capsule':m.cut?'atlas':ShituA3.supports(m.characterId,m)?'original':'legacy'
+      if(!head)Tailor.animate(node,m,current)
+    }).catch(error=>{
+      if(cache.get(key)===promise)cache.delete(key)
+      if(!current())return
+      node.dataset.ready='error'
+      node.setAttribute('aria-label',m.name+' · 原图加载失败')
+      node.width=320; node.height=head?320:480
+      const ctx=node.getContext('2d')
+      ctx.fillStyle='#efcd8e'
+      ctx.font='22px sans-serif'
+      ctx.textAlign='center'
+      ctx.fillText('原图加载失败',160,node.height/2)
+      console.warn('外观未加载',error)
+    })
+  }
+  const observer=globalThis.ResizeObserver && new ResizeObserver(entries=>{
+    for(const {target} of entries) {
+      if(target.isConnected)request(target)
+      else observer.unobserve(target)
+    }
+  })
+  function hydrate(root) {
+    for (const node of root.querySelectorAll('canvas[data-figure]')) {
+      request(node)
+      observer?.observe(node)
+    }
+  }
+  window.addEventListener('resize',()=>hydrate(document),{passive:true})
+  window.addEventListener('online',()=>hydrate(document))
   async function save(v, preview) {
-    const canvas = await render(model(v, preview)),
-      a = document.createElement('a')
-    a.download = '史途形象.png'
-    a.href = canvas.toDataURL()
+    const canvas=await render(model(v,preview))
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+    if (!blob) throw Error('导出失败，请稍后重试')
+    const a=document.createElement('a')
+    a.download='史途形象.png'
+    a.href=URL.createObjectURL(blob)
     a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }
   return { model, markup, hydrate, render, save, image }
 })()
