@@ -38,7 +38,13 @@ export function split(state) {
 }
 export function joinState(meta,rows) {
   const {rest,realm,orderKeys,lotKeys,playerKeys,ids}=JSON.parse(meta)
-  const get=(kind,id)=>JSON.parse(rows.get(kind+':'+id))
+  const seen=new Set()
+  const get=(kind,id)=>{
+    const key=kind+':'+id
+    if(seen.has(key) || !rows.has(key))throw Error('存档引用缺失或重复')
+    seen.add(key)
+    return JSON.parse(rows.get(key))
+  }
   const build=(kind,keys)=>Object.fromEntries(keys.map(k=>[k,get(kind,k)]))
   const users=build('accounts',ids),players=build('inventory',playerKeys)
   for(const id of ids){
@@ -48,7 +54,20 @@ export function joinState(meta,rows) {
     side[0].cash=side[1].cash=balance
     if(players['$'+id])players['$'+id].coins=balance
   }
-  for(const [kind,keys] of Object.entries(orderKeys))rest[kind]=keys.map(k=>get('orders',k))
-  const sessions=Object.fromEntries([...rows].filter(([k])=>k.startsWith('sessions:')).map(([k,v])=>[k.slice(9),JSON.parse(v)]))
-  return {...rest,sessions,users,r:{...realm,players,lots:build('auctions',lotKeys)}}
+  for(const [kind,keys] of Object.entries(orderKeys)){
+    if(!['listings','sales','exchange'].includes(kind))throw Error('订单类型不明')
+    rest[kind]=keys.map(k=>{
+      const row=get('orders',k)
+      if(k!==kind+'-'+row.id)throw Error('订单编号冲突')
+      return row
+    })
+  }
+  const sessions=build('sessions',[...rows.keys()].filter(k=>k.startsWith('sessions:')).map(k=>k.slice(9)))
+  const lots=build('auctions',lotKeys)
+  if(!users[0] || rest.schema!==6 || seen.size!==rows.size ||
+     ids.some(k=>String(users[k].n)!==k) ||
+     playerKeys.some(k=>!k.startsWith('$')||!Object.hasOwn(users,k.slice(1))) ||
+     lotKeys.some(k=>k!=='$'+lots[k].id))
+    throw Error('存档版本、编号或分表关联异常')
+  return {...rest,sessions,users,r:{...realm,players,lots}}
 }

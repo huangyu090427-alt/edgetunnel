@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { compareCopies } from './reconcile.mjs'
 import { groups,split,joinState } from './parts.mjs'
 import { day } from './legacy.mjs'
 
@@ -46,10 +47,10 @@ export function postgres(env=process.env){
     REVOKE ALL ON ALL TABLES IN SCHEMA ${schema} FROM PUBLIC;
     CREATE INDEX ON receipts(at); CREATE INDEX ON journal(at); CREATE INDEX ON archive(at);`
   const readAll=groups.map(g=>"SELECT '"+g+"' AS kind,id,body::text AS body FROM "+g).join(' UNION ALL ')
-  async function current(c){
+  async function current(c,force=false){
     const row=(await c.query('SELECT revision,meta FROM control WHERE id=1 FOR UPDATE')).rows[0]
     if(!row)throw Error('班级控制行缺失')
-    if(cache?.revision===row.revision)return cache
+    if(!force && cache?.revision===row.revision)return cache
     const rows=new Map((await c.query(readAll)).rows.map(r=>[r.kind+':'+r.id,r.body]))
     if(!row.meta && (rows.size||row.revision!=='0'))throw Error('数据库状态异常')
     return {...row,rows}
@@ -79,16 +80,28 @@ export function postgres(env=process.env){
         await c.query('INSERT INTO '+table+' SELECT * FROM json_to_recordset($1::json) AS r('+cols+')',[JSON.stringify(rows.slice(i,i+500))])
     }
   }
+  async function readTables(c,record) {
+    if(!record.meta)throw Error('尚无班级状态')
+    const result={state:joinState(record.meta,record.rows)}
+    for(const t of ['journal','receipts','archive'])result[t]=(await c.query('SELECT * FROM '+t)).rows
+    return result
+  }
+  // The import and full readback share the same transaction. A failed comparison rolls back DDL too.
   async function initialize(copy){
     await transaction(async c=>{
       await c.query(ddl)
       if(copy){
-        const state=copy.state
-        state.sessions={}
-        await persist(c,await current(c),state)
+        const state={...copy.state,sessions:{}}
+        await persist(c,await current(c,true),state)
         await logs(c,copy)
+        const readBack=await readTables(c,await current(c,true))
+        compareCopies({...copy,state},readBack)
       }
     })
+    cache=null
+  }
+  function verify(copy){
+    return transaction(async c=>compareCopies(copy,await readTables(c,await current(c,true))))
   }
   async function run(fn,tick){
     const result=await transaction(async c=>{
@@ -109,7 +122,10 @@ export function postgres(env=process.env){
       if(tick){
         const d=day()
         if(!(await c.query('SELECT 1 FROM snapshots WHERE d=$1',[d])).rowCount){
-          await c.query('INSERT INTO snapshots VALUES($1,$2)',[d,JSON.stringify({...joinState(next.meta,next.rows),sessions:{}})])
+          // Retain recent request IDs from the same instant, never login sessions.
+          const state={...joinState(next.meta,next.rows),sessions:{}}
+          const receipts=(await c.query('SELECT * FROM receipts WHERE at>=$1',[Date.now()-2*86400000])).rows
+          await c.query('INSERT INTO snapshots VALUES($1,$2)',[d,JSON.stringify({version:2,state,receipts})])
           await c.query('DELETE FROM snapshots WHERE d NOT IN (SELECT d FROM snapshots ORDER BY d DESC LIMIT 14)')
           for(const table of ['archive','journal'])await c.query('DELETE FROM '+table+' WHERE at<$1',[Date.now()-90*86400000])
         }
@@ -121,17 +137,22 @@ export function postgres(env=process.env){
     return result.out
   }
   const exportCopy=d=>transaction(async c=>{
-    const a=await current(c)
+    const a=await current(c,true)
     if(d){
       const row=(await c.query('SELECT body FROM snapshots WHERE d=$1',[d])).rows[0]
       if(!row)throw Error('找不到快照')
-      return {state:JSON.parse(row.body)}
+      const record=JSON.parse(row.body)
+      if(record.version===2 && record.state && Array.isArray(record.receipts))
+        return {state:record.state,receipts:record.receipts}
+      return {state:record}
     }
-    const state=joinState(a.meta,a.rows)
-    state.sessions={}
-    const result={state}
-    for(const t of ['journal','receipts','archive'])result[t]=(await c.query('SELECT * FROM '+t)).rows
-    return result
+    const copy=await readTables(c,a)
+    copy.state.sessions={}
+    return copy
   })
-  return {initialize,run,exportCopy,ready:()=>transaction(current),close:()=>pool.end()}
+  const ready=()=>transaction(async c=>{
+    const state=await current(c,true)
+    if(state.meta) joinState(state.meta,state.rows)
+  })
+  return {initialize,run,exportCopy,verify,ready,close:()=>pool.end()}
 }
