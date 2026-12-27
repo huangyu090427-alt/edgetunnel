@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path'
 import {mkdirSync,statSync,existsSync,readdirSync,unlinkSync,renameSync} from 'node:fs'
 import {randomUUID as uid} from 'node:crypto'
 import {check,day} from './legacy.mjs'
+import {supportedVersion} from './upgrade.mjs'
 const env=process.env
 const snapshotDir = env.DB_PATH ? resolve(env.DB_PATH) + '.backups' : 'data'
 mkdirSync(snapshotDir, { recursive: true })
@@ -20,7 +21,7 @@ if (existsSync(filePath) && statSync(filePath).size > 0) {
     if (row) {
       const old = JSON.parse(row.body)
       check(
-        old.users?.[0] && old.r?.players && old.r?.policy && (!old.schema || old.schema <= 6),
+        old.users?.[0] && old.r?.players && old.r?.policy && supportedVersion(old.schema),
         '无法识别班级格式，已停止启动',
       )
       if (old.schema !== 6) {
@@ -34,7 +35,7 @@ if (existsSync(filePath) && statSync(filePath).size > 0) {
 }
 const db = new DatabaseSync(filePath)
 db.exec(
-  'PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY, body TEXT); CREATE TABLE IF NOT EXISTS journal(at INTEGER,uid INTEGER,action TEXT,delta INTEGER,balance INTEGER);',
+  'PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY, body TEXT); CREATE TABLE IF NOT EXISTS journal(at INTEGER,uid INTEGER,action TEXT,delta INTEGER,balance INTEGER);',
 )
 db.exec(
   'CREATE TABLE IF NOT EXISTS archive(at INTEGER,kind TEXT,uid INTEGER,body TEXT); CREATE INDEX IF NOT EXISTS archive_at ON archive(at); CREATE INDEX IF NOT EXISTS journal_at ON journal(at)',
